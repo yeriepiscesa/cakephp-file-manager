@@ -10,8 +10,6 @@ use Cake\Core\ContainerInterface;
 use Cake\Core\PluginApplicationInterface;
 use Cake\Http\MiddlewareQueue;
 use Cake\ORM\TableRegistry;
-use Cake\Routing\Route\DashedRoute;
-use Cake\Routing\RouteBuilder;
 use FileManager\Application\Port\BusinessUserProviderInterface;
 use FileManager\Application\Port\ManagedFileServeInterface;
 use FileManager\Infrastructure\Adapter\ManagedFileServeAdapter;
@@ -36,24 +34,6 @@ class FileManagerPlugin extends BasePlugin
         $adapters   = (array)Configure::read('Menu.adminAdapters', []);
         $adapters[] = \FileManager\Menu\AdminMenuAdapter::class;
         Configure::write('Menu.adminAdapters', array_values(array_unique($adapters)));
-    }
-
-    public function routes(RouteBuilder $routes): void
-    {
-        // Admin CRUD routes for Files, Categories, Tags
-        $routes->prefix('Admin', function (RouteBuilder $builder) {
-            $builder->plugin('FileManager', ['path' => '/file-manager'], function (RouteBuilder $fb) {
-                $fb->setRouteClass(DashedRoute::class);
-
-                $fb->resources('Files',    ['prefix' => '']);
-                $fb->resources('Categories', ['prefix' => '']);
-                $fb->resources('Tags',     ['prefix' => '']);
-
-                $fb->fallbacks(DashedRoute::class);
-            });
-        });
-
-        parent::routes($routes);
     }
 
     public function middleware(MiddlewareQueue $middlewareQueue): MiddlewareQueue

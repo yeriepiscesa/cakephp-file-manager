@@ -315,7 +315,8 @@ URL publik: `GET /media/{uuid}/{slug}`
 ```
 plugins/FileManager/
 ├── config/
-│   └── Migrations/          ← 6 migration files (fm_categories, fm_tags, fm_files, …)
+│   ├── Migrations/          ← 6 migration files (fm_categories, fm_tags, fm_files, …)
+│   └── routes.php           ← explicit admin routes
 └── src/
     ├── Application/
     │   ├── DTO/
@@ -332,7 +333,7 @@ plugins/FileManager/
     │       ├── FilesController.php
     │       ├── CategoriesController.php
     │       └── TagsController.php
-    ├── FileManagerPlugin.php                       ← routes, DI wiring, menu registration
+    ├── FileManagerPlugin.php                       ← DI wiring, menu registration
     ├── Infrastructure/
     │   └── Adapter/
     │       ├── BusinessUsersAdapter.php             ← concrete adapter (uses BusinessUsers)

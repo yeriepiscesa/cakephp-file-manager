@@ -9,6 +9,7 @@ use FileManager\Application\Exception\ManagedFileAccessDeniedException;
 use FileManager\Application\Exception\ManagedFileNotFoundException;
 use FileManager\Application\Port\ManagedFileServeInterface;
 use FileManager\Model\Entity\FmFile;
+use FileManager\Model\Enum\FileType;
 use FileManager\Model\Table\FmFilesTable;
 use FileManager\Service\FileAccessChecker;
 
@@ -37,17 +38,16 @@ class ManagedFileServeAdapter implements ManagedFileServeInterface
             throw new ManagedFileNotFoundException('File not found.');
         }
 
-        if (!$this->fileAccessChecker->canAccess($file, $userId)) {
+        $canServe = match ($file->getFileType()) {
+            FileType::Image, FileType::Video => $this->fileAccessChecker->canAccess($file, $userId),
+            default => $this->fileAccessChecker->canDownload($file, $userId),
+        };
+        if (!$canServe) {
             throw new ManagedFileAccessDeniedException('You do not have access to this file.');
         }
 
         $filePath = $this->resolveLocalPath($file);
-
-        if (!file_exists($filePath) || !is_file($filePath)) {
-            throw new ManagedFileNotFoundException('Physical file not found on disk.');
-        }
-
-        $mimeType = $file->mime_type ?? (mime_content_type($filePath) ?: 'application/octet-stream');
+        $mimeType = mime_content_type($filePath) ?: 'application/octet-stream';
 
         return new ServableFileData(
             absolutePath: $filePath,
@@ -63,10 +63,10 @@ class ManagedFileServeAdapter implements ManagedFileServeInterface
      */
     private function resolveLocalPath(FmFile $file): string
     {
-        $diskRoot = Configure::read(
+        $diskRoot = realpath(Configure::read(
             'FileManager.diskRoot',
             ROOT . DS . 'data-files'
-        );
+        ));
 
         $relativePath = ltrim(str_replace('/', DS, (string)$file->path), DS);
         if (
@@ -78,6 +78,11 @@ class ManagedFileServeAdapter implements ManagedFileServeInterface
             $relativePath = rtrim($relativePath, DS) . DS . ltrim(str_replace('/', DS, $file->filename), DS);
         }
 
-        return $diskRoot . DS . $relativePath;
+        $filePath = $diskRoot === false ? false : realpath($diskRoot . DS . $relativePath);
+        if ($filePath === false || !str_starts_with($filePath, rtrim($diskRoot, DS) . DS) || !is_file($filePath)) {
+            throw new ManagedFileNotFoundException('Physical file not found on disk.');
+        }
+
+        return $filePath;
     }
 }

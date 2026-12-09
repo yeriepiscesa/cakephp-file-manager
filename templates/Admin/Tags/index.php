@@ -1,7 +1,7 @@
 <?php
 /**
- * @var \App\View\AppView $this
- * @var iterable<\FileManager\Model\Entity\Tag> $tags
+ * @var \Uikit\View\AppView $this
+ * @var \Cake\Datasource\Paging\PaginatedInterface<int, \FileManager\Model\Entity\Tag> $tags
  */
 
 $this->element('Uikit.page_header', [
@@ -39,7 +39,7 @@ $this->element('Uikit.page_header', [
             <?php foreach ($tags as $tag): ?>
             <tr>
                 <td class="uk-table-shrink uk-text-nowrap">
-                    <?= $this->element('Uikit.list_action_buttons', ['entity' => $tag]) ?>
+                    <?= $this->element('Uikit.list_action_buttons', ['entity' => $tag, 'showView' => false]) ?>
                 </td>
                 <td><span class="uk-badge"><?= h($tag->name) ?></span></td>
                 <td class="uk-text-small uk-text-muted"><?= h($tag->slug) ?></td>

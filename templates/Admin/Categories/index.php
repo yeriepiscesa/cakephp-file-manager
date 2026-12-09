@@ -1,7 +1,7 @@
 <?php
 /**
- * @var \App\View\AppView $this
- * @var iterable<\FileManager\Model\Entity\Category> $categories
+ * @var \Uikit\View\AppView $this
+ * @var \Cake\Datasource\Paging\PaginatedInterface<int, \FileManager\Model\Entity\Category> $categories
  */
 
 $this->element('Uikit.page_header', [
@@ -41,7 +41,7 @@ $this->element('Uikit.page_header', [
             <?php foreach ($categories as $category): ?>
             <tr>
                 <td class="uk-table-shrink uk-text-nowrap">
-                    <?= $this->element('Uikit.list_action_buttons', ['entity' => $category]) ?>
+                    <?= $this->element('Uikit.list_action_buttons', ['entity' => $category, 'showView' => false]) ?>
                 </td>
                 <td><?= h($category->name) ?></td>
                 <td><?= $category->parent_category ? h($category->parent_category->name) : '—' ?></td>

@@ -21,6 +21,7 @@
         "josegonzalez/cakephp-upload": "^8.1"
     },
     "suggest": {
+        "cnizzardini/cakephp-swagger-bake": "Install in the host project to generate API documentation",
         "yeriepiscesa/cakephp-business-users": "Enables group and tenant based file sharing",
         "yeriepiscesa/cakephp-uikit": "Default admin theme and layout (configure via FileManager.theme)"
     },

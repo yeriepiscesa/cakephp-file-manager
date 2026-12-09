@@ -489,7 +489,7 @@ Routes:
 |---|---|---|
 | `/admin/file-manager/files` | `Admin\FilesController::index` | Grid/list view with filters |
 | `/admin/file-manager/files/add` | `Admin\FilesController::add` | Upload form with drag-drop |
-| `/admin/file-manager/files/{id}/edit` | `Admin\FilesController::edit` | Edit metadata, tags, shares |
+| `/admin/file-manager/files/edit/{id}` | `Admin\FilesController::edit` | Edit metadata, tags, shares |
 | `/admin/file-manager/files/{id}` | `Admin\FilesController::view` | Detail view |
 | `/admin/file-manager/categories` | `Admin\CategoriesController` | Category CRUD |
 | `/admin/file-manager/tags` | `Admin\TagsController` | Tag CRUD |

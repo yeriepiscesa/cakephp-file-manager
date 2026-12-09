@@ -140,26 +140,28 @@ $usersByTenantUrl = $this->Url->build([
                 <?php endif; ?>
 
                 <div class="uk-margin">
-                    <label class="uk-form-label"><?= __('Category') ?></label>
+                    <label class="uk-form-label" for="category-id"><?= __('Category') ?></label>
                     <div class="uk-form-controls">
                         <?= $this->Form->control('category_id', [
                             'type'    => 'select',
                             'options' => ['' => __('— None —')] + $categories,
                             'label'   => false,
                             'class'   => 'uk-select',
+                            'data-tom-select' => '1',
                         ]) ?>
                     </div>
                 </div>
 
                 <div class="uk-margin">
-                    <label class="uk-form-label"><?= __('Tags') ?></label>
+                    <label class="uk-form-label" for="tags-ids"><?= __('Tags') ?></label>
                     <div class="uk-form-controls">
                         <?= $this->Form->control('tags._ids', [
                             'type'    => 'select',
                             'options' => $tags,
                             'label'   => false,
                             'class'   => 'uk-select',
-                            'multiple' => 'checkbox',
+                            'multiple' => true,
+                            'data-tom-select' => '1',
                         ]) ?>
                     </div>
                 </div>

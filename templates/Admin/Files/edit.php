@@ -8,7 +8,22 @@
  * @var array<int, string> $tags
  */
 
+$this->set('devScripts', ['resources/js/admin/form.js']);
+$this->set('prodScripts', ['admin/form.js']);
 $this->assign('title', __('Edit File: {0}', $file->title));
+
+$metadata = array_map(
+    fn($item) => ['key' => $item->key, 'value' => $item->value],
+    $file->fm_file_metadata ?? [],
+);
+$shares = array_map(
+    fn($share) => [
+        'share_type' => $share->share_type,
+        'reference_id' => $share->reference_id,
+        'can_download' => $share->can_download,
+    ],
+    $file->fm_file_shares ?? [],
+);
 ?>
 
 <div class="uk-width-2-3@m" x-data="{ fileType: '<?= h($file->type) ?>' }">
@@ -66,7 +81,7 @@ $this->assign('title', __('Edit File: {0}', $file->title));
 
             <!-- Additional Metadata -->
             <div class="uk-card uk-card-default uk-card-body uk-margin-bottom"
-                 x-data="metadataEditor(<?= json_encode(array_map(fn($m) => ['key' => $m->key, 'value' => $m->value], $file->fm_file_metadata ?? [])) ?>)">
+                 x-data="metadataEditor(<?= h(json_encode($metadata, JSON_THROW_ON_ERROR)) ?>)">
                 <h3 class="uk-card-title"><?= __('Additional Metadata') ?></h3>
 
                 <template x-for="(item, idx) in items" :key="idx">
@@ -98,7 +113,7 @@ $this->assign('title', __('Edit File: {0}', $file->title));
 
             <!-- Sharing -->
             <div class="uk-card uk-card-default uk-card-body uk-margin-bottom"
-                 x-data="sharingEditor(<?= json_encode(array_map(fn($s) => ['share_type' => $s->share_type, 'reference_id' => $s->reference_id, 'can_download' => $s->can_download], $file->fm_file_shares ?? [])) ?>)">
+                 x-data="sharingEditor(<?= h(json_encode($shares, JSON_THROW_ON_ERROR)) ?>)">
                 <h3 class="uk-card-title"><?= __('Sharing') ?></h3>
 
                 <template x-for="(share, idx) in shares" :key="idx">
@@ -164,26 +179,28 @@ $this->assign('title', __('Edit File: {0}', $file->title));
                 </div>
 
                 <div class="uk-margin">
-                    <label class="uk-form-label"><?= __('Category') ?></label>
+                    <label class="uk-form-label" for="category-id"><?= __('Category') ?></label>
                     <div class="uk-form-controls">
                         <?= $this->Form->control('category_id', [
                             'type'    => 'select',
                             'options' => ['' => __('— None —')] + $categories,
                             'label'   => false,
                             'class'   => 'uk-select',
+                            'data-tom-select' => '1',
                         ]) ?>
                     </div>
                 </div>
 
                 <div class="uk-margin">
-                    <label class="uk-form-label"><?= __('Tags') ?></label>
+                    <label class="uk-form-label" for="tags-ids"><?= __('Tags') ?></label>
                     <div class="uk-form-controls">
                         <?= $this->Form->control('tags._ids', [
                             'type'     => 'select',
                             'options'  => $tags,
                             'label'    => false,
                             'class'    => 'uk-select',
-                            'multiple' => 'checkbox',
+                            'multiple' => true,
+                            'data-tom-select' => '1',
                         ]) ?>
                     </div>
                 </div>

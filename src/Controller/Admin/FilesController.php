@@ -171,7 +171,7 @@ class FilesController extends AppController
      */
     public function index(): void
     {
-        $this->Crud->on('beforeFind', function (\Cake\Event\EventInterface $event) {
+        $this->Crud->on('beforePaginate', function (\Cake\Event\EventInterface $event) {
             /** @var \Cake\ORM\Query\SelectQuery $query */
             $query = $event->getSubject()->query;
             $query
@@ -192,10 +192,6 @@ class FilesController extends AppController
             if ($search) {
                 $query->where(['FmFiles.title LIKE' => '%' . $search . '%']);
             }
-        });
-
-        $this->Crud->on('beforePaginate', function (\Cake\Event\EventInterface $event) {
-            $event->getSubject()->query->contain(['Categories', 'Tags']);
         });
 
         // Pass filter options to view (must be set before execute() renders)

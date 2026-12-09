@@ -1,11 +1,15 @@
 <?php
 /**
- * @var \App\View\AppView $this
- * @var iterable<\FileManager\Model\Entity\FmFile> $files
+ * @var \Uikit\View\AppView $this
+ * @var \Cake\Datasource\Paging\PaginatedInterface<int, \FileManager\Model\Entity\FmFile> $files
  * @var array<string, string> $fileTypes
  * @var array<int, string> $categories
  * @var string $viewMode 'grid'|'list'
  */
+
+$this->set('devScripts', ['resources/js/admin/form.js']);
+$this->set('prodScripts', ['admin/form.js']);
+$viewMode = $viewMode === 'list' ? 'list' : 'grid';
 
 $this->element('Uikit.page_header', [
     'title'   => __('File Manager'),
@@ -22,6 +26,12 @@ $this->element('Uikit.page_header', [
 <!-- Filters & View Toggle -->
 <div class="uk-margin-bottom">
     <?= $this->Form->create(null, ['type' => 'get', 'valueSources' => ['query']]) ?>
+    <?= $this->Form->hidden('view', ['value' => $viewMode, 'id' => 'file-view-mode']) ?>
+    <?php foreach (['sort', 'direction', 'limit'] as $parameter): ?>
+        <?php if (is_scalar($this->getRequest()->getQuery($parameter))): ?>
+            <?= $this->Form->hidden($parameter, ['value' => $this->getRequest()->getQuery($parameter)]) ?>
+        <?php endif; ?>
+    <?php endforeach; ?>
     <div class="uk-flex uk-flex-wrap uk-flex-middle uk-grid-small" uk-grid>
 
         <div class="uk-width-auto">
@@ -68,22 +78,26 @@ $this->element('Uikit.page_header', [
         <div class="uk-text-muted uk-text-small">
             <?= __('Showing {0} files', count($files)) ?>
         </div>
-        <div class="uk-button-group">
-            <button @click="viewMode = 'grid'"
+        <div class="uk-flex">
+            <button type="button" @click="viewMode = 'grid'; setFileView('grid')" :aria-pressed="viewMode === 'grid'"
                     :class="{ 'uk-button-primary': viewMode === 'grid', 'uk-button-default': viewMode !== 'grid' }"
-                    class="uk-button uk-button-small" title="<?= __('Grid View') ?>" uk-tooltip>
-                <span uk-icon="icon: grid; ratio: 0.8"></span>
+                    class="uk-button uk-button-small uk-button-<?= $viewMode === 'grid' ? 'primary' : 'default' ?>"
+                    aria-pressed="<?= $viewMode === 'grid' ? 'true' : 'false' ?>"
+                    aria-label="<?= h(__('Grid View')) ?>" title="<?= h(__('Grid View')) ?>" uk-tooltip>
+                <span uk-icon="icon: grid; ratio: 0.8" aria-hidden="true"></span>
             </button>
-            <button @click="viewMode = 'list'"
+            <button type="button" @click="viewMode = 'list'; setFileView('list')" :aria-pressed="viewMode === 'list'"
                     :class="{ 'uk-button-primary': viewMode === 'list', 'uk-button-default': viewMode !== 'list' }"
-                    class="uk-button uk-button-small" title="<?= __('List View') ?>" uk-tooltip>
-                <span uk-icon="icon: list; ratio: 0.8"></span>
+                    class="uk-button uk-button-small uk-margin-small-left uk-button-<?= $viewMode === 'list' ? 'primary' : 'default' ?>"
+                    aria-pressed="<?= $viewMode === 'list' ? 'true' : 'false' ?>"
+                    aria-label="<?= h(__('List View')) ?>" title="<?= h(__('List View')) ?>" uk-tooltip>
+                <span uk-icon="icon: list; ratio: 0.8" aria-hidden="true"></span>
             </button>
         </div>
     </div>
 
     <!-- ── GRID VIEW ───────────────────────────────────────────────── -->
-    <div x-show="viewMode === 'grid'" class="uk-margin-top">
+    <div :hidden="viewMode !== 'grid'"<?= $viewMode !== 'grid' ? ' hidden' : '' ?> class="uk-margin-top">
         <?php if (!count($files)): ?>
             <div class="uk-text-center uk-text-muted uk-padding">
                 <?= __('No files found.') ?>
@@ -115,7 +129,7 @@ $this->element('Uikit.page_header', [
                         </p>
                     </div>
 
-                    <div class="uk-card-footer uk-padding-small uk-flex uk-flex-right uk-gap">
+                    <div class="uk-card-footer uk-padding-small uk-flex uk-flex-right">
                         <?= $this->Html->link(
                             '<span uk-icon="icon: eye; ratio: 0.8"></span>',
                             ['action' => 'view', $file->id, 'plugin' => 'FileManager', 'prefix' => 'Admin'],
@@ -124,13 +138,13 @@ $this->element('Uikit.page_header', [
                         <?= $this->Html->link(
                             '<span uk-icon="icon: file-edit; ratio: 0.8"></span>',
                             ['action' => 'edit', $file->id, 'plugin' => 'FileManager', 'prefix' => 'Admin'],
-                            ['escape' => false, 'class' => 'uk-icon-link', 'title' => __('Edit'), 'uk-tooltip' => '']
+                            ['escape' => false, 'class' => 'uk-icon-link uk-margin-small-left', 'title' => __('Edit'), 'uk-tooltip' => '']
                         ) ?>
-                        <a href="#" class="uk-icon-link" uk-icon="icon: trash; ratio: 0.8"
+                        <a href="#" class="uk-icon-link uk-margin-small-left" uk-icon="icon: trash; ratio: 0.8"
                            title="<?= __('Delete') ?>" uk-tooltip
                            onclick="UIkit.modal.confirm('<?= __('Delete this file?') ?>').then(function() {
                                document.getElementById('del-<?= $file->id ?>').submit();
-                           }); return false;"></a>
+                           }, function() {}); return false;"></a>
                         <?= $this->Form->create(null, [
                             'url'   => ['action' => 'delete', $file->id, 'plugin' => 'FileManager', 'prefix' => 'Admin'],
                             'id'    => 'del-' . $file->id,
@@ -146,7 +160,7 @@ $this->element('Uikit.page_header', [
     </div>
 
     <!-- ── LIST VIEW ───────────────────────────────────────────────── -->
-    <div x-show="viewMode === 'list'" class="uk-margin-top">
+    <div :hidden="viewMode !== 'list'"<?= $viewMode !== 'list' ? ' hidden' : '' ?> class="uk-margin-top">
         <div class="uk-overflow-auto">
             <table class="uk-table uk-table-small uk-table-striped uk-table-hover">
                 <thead>
@@ -207,3 +221,18 @@ $this->element('Uikit.page_header', [
 </div><!-- /x-data -->
 
 <?= $this->element('Uikit.table_paginator') ?>
+
+<script>
+function setFileView(view) {
+    document.getElementById('file-view-mode').value = view;
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.set('view', view);
+    window.history.replaceState(window.history.state, '', currentUrl);
+
+    document.querySelectorAll('table.uk-table thead a, .admin-list-pagination a').forEach((link) => {
+        const url = new URL(link.href);
+        url.searchParams.set('view', view);
+        link.href = url;
+    });
+}
+</script>
